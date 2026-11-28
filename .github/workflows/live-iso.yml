@@ -12,7 +12,7 @@ on:
         description: the xpt version to use
         required: true
         type: string
-        default: 0.13.2
+        default: 0.14.0
       hxs-linux-version:
         description: the linux kernel version to use
         required: true
@@ -54,8 +54,8 @@ jobs:
         run: |
           cat << 'EOF' | sudo tee hxs/etc/inittab
           id:S:initdefault:
-          tty1:S:respawn:/usr/bin/setsid -c /usr/sbin/agetty -J -a root tty1 linux
           dhcp:S:respawn:/usr/sbin/dhcpcd -B
+          tty1:S:respawn:/usr/bin/setsid -c /usr/sbin/agetty -J -a root tty1 linux
           EOF
 
           echo "hxs" | sudo tee hxs/etc/hostname

@@ -36,11 +36,14 @@ jobs:
             -a x86_64 \
             -m https://main.hxs.juanvel400.com/sets
 
-          if [ "$SET" != "gnu" ]; then
-            sudo ln -sf dash "hxs.$SET-target/bin/sh"
-          else
-            sudo ln -sf bash "hxs.$SET-target/bin/sh"
-          fi
+          switch "$SET" in
+            gnu)
+              sudo ln -sf bash "hxs.$SET-target/bin/sh"
+            suckless)
+              sudo ln -sf mksh "hxs.$SET-target/bin/sh"
+            *)
+              sudo ln -sf dash "hxs.$SET-target/bin/sh"
+          esac
 
           echo "https://main.hxs.juanvel400.com/archive/$HXS_VERSION/x86_64/xpt.index" \
             | sudo tee "hxs.$SET-target/etc/xpt.d/index"
@@ -56,8 +59,15 @@ jobs:
 
       - name: container image
         run: |
-          zstd -dc "hxs.$SET-$HXS_VERSION-x86_64.tar.zst" | \
-            sudo podman import --arch amd64 --os linux --change 'CMD ["/bin/sh"]' - "hxs.$SET:$HXS_VERSION"
+
+          if [ "$SET" != "gnu" ]; then
+            zstd -dc "hxs.$SET-$HXS_VERSION-x86_64.tar.zst" | \
+              sudo podman import --arch amd64 --os linux --change 'CMD ["/bin/sh"]' - "hxs.$SET:$HXS_VERSION"
+          else
+            zstd -dc "hxs.$SET-$HXS_VERSION-x86_64.tar.zst" | \
+              sudo podman import --arch amd64 --os linux --change 'CMD ["/bin/bash"]' - "hxs.$SET:$HXS_VERSION"
+          fi
+
           sudo podman run --rm "hxs.$SET:$HXS_VERSION" /bin/sh -c 'echo ok'
 
       - name: push image
