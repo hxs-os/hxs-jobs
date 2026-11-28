@@ -39,10 +39,13 @@ jobs:
           case "$SET" in
             gnu)
               sudo ln -sf bash "hxs.$SET-target/bin/sh"
+              ;;
             suckless)
               sudo ln -sf mksh "hxs.$SET-target/bin/sh"
+              ;;
             *)
               sudo ln -sf dash "hxs.$SET-target/bin/sh"
+              ;;
           esac
 
           echo "https://main.hxs.juanvel400.com/archive/$HXS_VERSION/x86_64/xpt.index" \
