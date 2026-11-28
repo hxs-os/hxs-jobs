@@ -36,7 +36,7 @@ jobs:
             -a x86_64 \
             -m https://main.hxs.juanvel400.com/sets
 
-          switch "$SET" in
+          case "$SET" in
             gnu)
               sudo ln -sf bash "hxs.$SET-target/bin/sh"
             suckless)
