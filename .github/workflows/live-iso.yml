@@ -54,8 +54,8 @@ jobs:
         run: |
           cat << 'EOF' | sudo tee hxs/etc/inittab
           id:3:initdefault:
-          fs:123456S:sysinit:/usr/sbin/fsck -a
-          ma:123456S:sysinit:/usr/sbin/mount -a
+          fs::sysinit:/usr/sbin/fsck -a
+          ma::sysinit:/usr/bin/mount -a
           tty1:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -J -a root tty1 linux
           tty2:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -J -a root tty2 linux
           tty3:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -J -a root tty3 linux
@@ -78,6 +78,8 @@ jobs:
           echo "https://main.hxs.juanvel400.com/archive/$HXS_VERSION/x86_64" | sudo tee hxs/etc/xpt.d/index
 
           sudo ln -sf usr/sbin/adam ./hxs/init
+
+          sudo chroot hxs /usr/bin/chage -d "$(date +%F)" -M -1 root
 
       - name: download the kernel package
         run: |
