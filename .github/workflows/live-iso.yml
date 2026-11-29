@@ -53,10 +53,26 @@ jobs:
       - name: configure adam(8)
         run: |
           cat << 'EOF' | sudo tee hxs/etc/inittab
-          id:S:initdefault:
-          dhcp:S:respawn:/usr/sbin/dhcpcd -B
-          tty1:S:respawn:/usr/bin/setsid -c /usr/sbin/agetty -J -a root tty1 linux
+          id:3:initdefault:
+          fs:123456S:sysinit:/usr/sbin/fsck -a
+          ma:123456S:sysinit:/usr/sbin/mount -a
+          tty1:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -J -a root tty1 linux
+          tty2:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -J -a root tty2 linux
+          tty3:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -J -a root tty3 linux
+          tty4:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -J -a root tty4 linux
+          tty5:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -J -a root tty5 linux
+          tty6:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -J -a root tty6 linux
+          si::sysinit:/usr/sbin/openrc sysinit
+          rc::wait:/usr/sbin/openrc boot
+          de:2345:wait:/usr/sbin/openrc default
+          sn:S:wait:/usr/sbin/openrc single
+          rb::reboot:/usr/sbin/openrc reboot
+          st::shutdown:/usr/sbin/openrc shutdown
           EOF
+
+          sudo chroot hxs /usr/sbin/rc-update add dhcpcd default
+          sudo chroot hxs /usr/sbin/rc-update add udev sysinit
+          sudo chroot hxs /usr/sbin/rc-update add udev-trigger sysinit
 
           echo "hxs" | sudo tee hxs/etc/hostname
           echo "https://main.hxs.juanvel400.com/archive/$HXS_VERSION/x86_64" | sudo tee hxs/etc/xpt.d/index
