@@ -51,7 +51,7 @@ jobs:
               ;;
           esac
 
-          echo "https://main.hxs.juanvel400.com/archive/$HXS_VERSION/x86_64/xpt.index" \
+          echo "https://main.hxs.juanvel400.com/archive/$HXS_VERSION/x86_64" \
             | sudo tee "hxs.$SET-target/etc/xpt.d/index"
 
       - name: remove hxsbootstrap cache

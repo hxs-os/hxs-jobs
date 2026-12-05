@@ -18,6 +18,8 @@ on:
         required: true
         type: string
         default: 7.3.4
+permissions:
+  contents: write
 
 jobs:
   create-iso:
@@ -83,8 +85,8 @@ jobs:
 
       - name: download the kernel package
         run: |
-          curl -fsSL -o "xpt.static-$HXS_XPT_VERSION.xpt" "https://main.hxs.juanvel400.com/x86_64/x/xpt.static/xpt.static-$HXS_XPT_VERSION.xpt"
-          curl -fsSL -o "linux-$HXS_KERNEL_VERSION.xpt" "https://main.hxs.juanvel400.com/x86_64/l/linux/linux-$HXS_KERNEL_VERSION.xpt"
+          curl -fsSL -o "xpt.static-$HXS_XPT_VERSION.xpt" "https://main.hxs.juanvel400.com/x86_64/xpt.static/xpt.static-$HXS_XPT_VERSION.xpt"
+          curl -fsSL -o "linux-$HXS_KERNEL_VERSION.xpt" "https://main.hxs.juanvel400.com/x86_64/linux-$HXS_KERNEL_VERSION.xpt"
           sudo mkdir -p linux-pkg xpt-pkg
 
           sudo tar -xpf "linux-$HXS_KERNEL_VERSION.xpt" -C linux-pkg
