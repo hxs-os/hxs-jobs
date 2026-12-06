@@ -45,9 +45,6 @@ jobs:
 
           case "$SET" in
             gnu)
-              cat << 'EOF' >"hxs.$SET-target/etc/bash.bashrc"
-              PS1='[\u@\h \W]\$ '
-              EOF
               sudo ln -sf bash "hxs.$SET-target/bin/sh"
               ;;
             suckless)
