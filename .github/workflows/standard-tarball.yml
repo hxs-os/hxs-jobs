@@ -9,6 +9,12 @@ on:
         type: string
         default: 26a3
 
+      TAG_LATEST:
+        description: whether to also submit a :latest container
+        required: true
+        type: boolean
+        default: false
+
 jobs:
   create-tarball:
     strategy:
@@ -22,6 +28,7 @@ jobs:
     env:
       SET: ${{ matrix.set }}
       HXS_VERSION: ${{ inputs.version }}
+      TAG_LATEST: ${{ inputs.TAG_LATEST }}
     steps:
       - name: get hxsbootstrap
         run: |
@@ -82,6 +89,10 @@ jobs:
         run: |
           echo "$TOKEN" | sudo podman login ghcr.io -u ${{ github.actor }} --password-stdin
           sudo podman push "hxs.$SET:$HXS_VERSION" "ghcr.io/hxs-os/hxs.$SET:$HXS_VERSION"
+
+          if [ "$TAG_LATEST" = "true" ]; then
+            sudo podman push "hxs.$SET:$HXS_VERSION" "ghcr.io/hxs-os/hxs.$SET:latest"
+          fi
 
       - name: upload artifact
         uses: actions/upload-artifact@v4
