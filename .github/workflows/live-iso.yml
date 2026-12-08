@@ -85,7 +85,7 @@ jobs:
 
       - name: download the kernel package
         run: |
-          curl -fsSL -o "xpt.static-$HXS_XPT_VERSION.xpt" "https://main.hxs.juanvel400.com/x86_64/xpt.static/xpt.static-$HXS_XPT_VERSION.xpt"
+          curl -fsSL -o "xpt.static-$HXS_XPT_VERSION.xpt" "https://main.hxs.juanvel400.com/x86_64/xpt.static-$HXS_XPT_VERSION.xpt"
           curl -fsSL -o "linux-$HXS_KERNEL_VERSION.xpt" "https://main.hxs.juanvel400.com/x86_64/linux-$HXS_KERNEL_VERSION.xpt"
           sudo mkdir -p linux-pkg xpt-pkg
 
