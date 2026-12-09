@@ -14,21 +14,28 @@ on:
         required: true
         type: boolean
         default: false
+  push:
+    tags:
+      - "*"
 
 jobs:
   create-tarball:
     strategy:
       fail-fast: false
       matrix:
-        set: [standard, gnu, suckless, suckless-minimal, minimal]
+        set:
+          - standard
+          - gnu
+          - minimal
+
     permissions:
       contents: write
       packages: write
     runs-on: ubuntu-latest
     env:
       SET: ${{ matrix.set }}
-      HXS_VERSION: ${{ inputs.version }}
-      TAG_LATEST: ${{ inputs.TAG_LATEST }}
+      HXS_VERSION: ${{ inputs.version || github.ref_name }}
+      TAG_LATEST: ${{ inputs.TAG_LATEST || false }}
     steps:
       - name: get hxsbootstrap
         run: |
@@ -39,7 +46,7 @@ jobs:
           sudo hxsbootstrap/hxsbootstrap.sh \
             -s "$SET" \
             -d "hxs.$SET-target" \
-            -v $HXS_VERSION \
+            -v "$HXS_VERSION" \
             -a x86_64 \
             -m https://main.hxs.juanvel400.com/sets
 
@@ -96,5 +103,21 @@ jobs:
         with:
           name: hxs.${{ matrix.set }}
           path: |
-            hxs.${{ matrix.set }}-${{ inputs.version }}-x86_64.tar.zst
-            hxs.${{ matrix.set }}-${{ inputs.version }}-x86_64.tar.zst.sha256
+            hxs.${{ matrix.set }}-${{ inputs.version || github.ref_name }}-x86_64.tar.zst
+            hxs.${{ matrix.set }}-${{ inputs.version || github.ref_name }}-x86_64.tar.zst.sha256
+
+      - name: attach to release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$HXS_VERSION" >/dev/null 2>&1; then
+            gh release create "$HXS_VERSION" \
+              --title "HxS release $HXS_VERSION" \
+              --generate-notes \
+              || gh release view "$HXS_VERSION" >/dev/null
+          fi
+
+          gh release upload "$HXS_VERSION" --clobber \
+            "hxs.$SET-$HXS_VERSION-x86_64.tar.zst" \
+            "hxs.$SET-$HXS_VERSION-x86_64.tar.zst.sha256"

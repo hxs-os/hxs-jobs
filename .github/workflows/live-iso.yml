@@ -12,12 +12,16 @@ on:
         description: the xpt version to use
         required: true
         type: string
-        default: 0.14.0
+        default: 0.14.1
       hxs-linux-version:
         description: the linux kernel version to use
         required: true
         type: string
         default: 7.3.4
+  push:
+    tags:
+      - "*"
+
 permissions:
   contents: write
 
@@ -25,9 +29,9 @@ jobs:
   create-iso:
     runs-on: ubuntu-latest
     env:
-      HXS_KERNEL_VERSION: ${{ inputs.hxs-linux-version }}
-      HXS_VERSION: ${{ inputs.hxs-version }}
-      HXS_XPT_VERSION: ${{ inputs.hxs-xpt-version }}
+      HXS_KERNEL_VERSION: ${{ inputs.hxs-linux-version || '7.3.4' }}
+      HXS_VERSION: ${{ inputs.hxs-version || github.ref_name }}
+      HXS_XPT_VERSION: ${{ inputs.hxs-xpt-version || '0.14.1' }}
     steps:
       - name: install tools
         run: |
@@ -58,17 +62,16 @@ jobs:
           id:3:initdefault:
           fs::sysinit:/usr/sbin/fsck -a
           ma::sysinit:/usr/bin/mount -a
-          tty1:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -f /etc/issue -J -a root tty1 linux
-          tty2:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -f /etc/issue -J -a root tty2 linux
-          tty3:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -f /etc/issue -J -a root tty3 linux
-          tty4:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -f /etc/issue -J -a root tty4 linux
-          tty5:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -f /etc/issue -J -a root tty5 linux
-          tty6:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty -f /etc/issue -J -a root tty6 linux
+          tty1:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty --noclear --autologin root tty1 linux
+          tty2:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty --noclear --autologin root tty2 linux
+          tty3:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty --noclear --autologin root tty3 linux
+          tty4:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty --noclear --autologin root tty4 linux
+          tty5:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty --noclear --autologin root tty5 linux
+          tty6:3:respawn:/usr/bin/setsid -c /usr/sbin/agetty --noclear --autologin root tty6 linux
           si::sysinit:/usr/sbin/openrc sysinit
           rc::wait:/usr/sbin/openrc boot
           de:2345:wait:/usr/sbin/openrc default
           sn:S:wait:/usr/sbin/openrc single
-          rb::reboot:/usr/sbin/openrc reboot
           st::shutdown:/usr/sbin/openrc shutdown
           EOF
 
@@ -80,8 +83,6 @@ jobs:
           echo "https://main.hxs.juanvel400.com/archive/$HXS_VERSION/x86_64" | sudo tee hxs/etc/xpt.d/index
 
           sudo ln -sf usr/sbin/adam ./hxs/init
-
-          sudo chroot hxs /usr/bin/chage -d "$(date +%F)" -M -1 root
 
       - name: download the kernel package
         run: |
@@ -124,9 +125,26 @@ jobs:
           sudo sha256sum "hxs.live-$HXS_VERSION-x86_64.iso" | sudo tee "hxs.live-$HXS_VERSION-x86_64.iso.sha256"
 
       - name: upload artifact
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: hxs.live
           path: |
-            hxs.live-${{ inputs.hxs-version }}-x86_64.iso
-            hxs.live-${{ inputs.hxs-version}}-x86_64.iso.sha256
+            hxs.live-${{ inputs.hxs-version || github.ref_name }}-x86_64.iso
+            hxs.live-${{ inputs.hxs-version || github.ref_name }}-x86_64.iso.sha256
+
+      - name: attach to release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$HXS_VERSION" >/dev/null 2>&1; then
+            gh release create "$HXS_VERSION" \
+              --title "HxS release $HXS_VERSION" \
+              --generate-notes \
+              || gh release view "$HXS_VERSION" >/dev/null
+          fi
+
+          gh release upload "$HXS_VERSION" --clobber \
+            "hxs.live-$HXS_VERSION-x86_64.iso" \
+            "hxs.live-$HXS_VERSION-x86_64.iso.sha256"
