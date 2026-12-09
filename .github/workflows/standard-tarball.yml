@@ -37,6 +37,9 @@ jobs:
       HXS_VERSION: ${{ inputs.version || github.ref_name }}
       TAG_LATEST: ${{ inputs.TAG_LATEST || false }}
     steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
       - name: get hxsbootstrap
         run: |
           git clone --depth 1 https://git.sr.ht/~juanvel400/hxsbootstrap hxsbootstrap
