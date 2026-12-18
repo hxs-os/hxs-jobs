@@ -7,7 +7,7 @@ on:
         description: the HxS version to use
         required: true
         type: string
-        default: 26a3
+        default: 26a4
 
       TAG_LATEST:
         description: whether to also submit a :latest container

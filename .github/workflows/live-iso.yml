@@ -7,7 +7,7 @@ on:
         description: the HxS version to use
         required: true
         type: string
-        default: 26a3
+        default: 26a4
       hxs-xpt-version:
         description: the xpt version to use
         required: true
@@ -17,7 +17,7 @@ on:
         description: the linux kernel version to use
         required: true
         type: string
-        default: 7.3.4
+        default: 7.3.8
   push:
     tags:
       - "*"
@@ -65,11 +65,6 @@ jobs:
           fs::sysinit:/usr/sbin/fsck -a
           ma::sysinit:/usr/bin/mount -a
           tty1:3:respawn:/usr/sbin/agetty --noclear --autologin root tty1 linux
-          tty2:3:respawn:/usr/sbin/agetty --noclear --autologin root tty2 linux
-          tty3:3:respawn:/usr/sbin/agetty --noclear --autologin root tty3 linux
-          tty4:3:respawn:/usr/sbin/agetty --noclear --autologin root tty4 linux
-          tty5:3:respawn:/usr/sbin/agetty --noclear --autologin root tty5 linux
-          tty6:3:respawn:/usr/sbin/agetty --noclear --autologin root tty6 linux
           si::sysinit:/usr/sbin/openrc sysinit
           rc::wait:/usr/sbin/openrc boot
           de:2345:wait:/usr/sbin/openrc default
