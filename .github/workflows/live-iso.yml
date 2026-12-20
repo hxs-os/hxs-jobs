@@ -50,7 +50,7 @@ jobs:
             -s gnu \
             -d "hxs" \
             -v "$HXS_VERSION" \
-            -S efi -S installer \
+            -S "grub-efi hxsbootstrap openrc dhcpcd hwdata kmod eudev linux-firmware btrfs-progs vim"  \
             -a x86_64 \
             -m https://main.hxs.juanvel400.com/sets
 
@@ -75,6 +75,8 @@ jobs:
           sudo chroot hxs /usr/sbin/rc-update add dhcpcd default
           sudo chroot hxs /usr/sbin/rc-update add udev sysinit
           sudo chroot hxs /usr/sbin/rc-update add udev-trigger sysinit
+          sudo chroot hxs /usr/sbin/rc-update del agetty default
+          sudo chroot hxs /usr/sbin/rc-update del agetty.tty1 default
 
           echo "hxs" | sudo tee hxs/etc/hostname
           echo "https://main.hxs.juanvel400.com/archive/$HXS_VERSION/x86_64" | sudo tee hxs/etc/xpt.d/index
