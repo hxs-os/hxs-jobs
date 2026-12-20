@@ -50,9 +50,10 @@ jobs:
             -s gnu \
             -d "hxs" \
             -v "$HXS_VERSION" \
-            -S "grub-efi hxsbootstrap openrc dhcpcd hwdata kmod eudev linux-firmware btrfs-progs vim"  \
-            -a x86_64 \
-            -m https://main.hxs.juanvel400.com/sets
+            -S grub-efi -S hxsbootstrap -S openrc \
+            -S dhcpcd -S hwdata -S kmod -S eudev \
+            -S linux-firmware -S btrfs-progs -S vim \
+            -a x86_64
 
           sudo ln -sf bash hxs/bin/sh
 

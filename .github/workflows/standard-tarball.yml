@@ -50,8 +50,7 @@ jobs:
             -s "$SET" \
             -d "hxs.$SET-target" \
             -v "$HXS_VERSION" \
-            -a x86_64 \
-            -m https://main.hxs.juanvel400.com/sets
+            -a x86_64
 
           case "$SET" in
             gnu)
