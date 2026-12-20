@@ -57,8 +57,6 @@ jobs:
 
           sudo ln -sf bash hxs/bin/sh
 
-          sudo rm -rf "hxs/var/cache/hxsbootstrap"
-
       - name: configure adam(8)
         run: |
           cat << 'EOF' | sudo tee hxs/etc/inittab
