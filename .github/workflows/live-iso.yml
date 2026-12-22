@@ -29,7 +29,7 @@ jobs:
   create-iso:
     runs-on: ubuntu-latest
     env:
-      HXS_KERNEL_VERSION: ${{ inputs.hxs-linux-version || '7.3.4' }}
+      HXS_KERNEL_VERSION: ${{ inputs.hxs-linux-version || '7.3.8' }}
       HXS_VERSION: ${{ inputs.hxs-version || github.ref_name }}
       HXS_XPT_VERSION: ${{ inputs.hxs-xpt-version || '0.14.1' }}
     steps:
