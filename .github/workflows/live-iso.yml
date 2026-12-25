@@ -51,8 +51,8 @@ jobs:
             -d "hxs" \
             -v "$HXS_VERSION" \
             -S grub-efi -S hxsbootstrap -S openrc \
-            -S dhcpcd -S hwdata -S kmod -S eudev \
-            -S linux-firmware -S btrfs-progs -S vim \
+            -S dhcpcd -S kmod -S eudev -S vim\
+            -S linux-firmware -S btrfs-progs \
             -a x86_64
 
           sudo ln -sf bash hxs/bin/sh
